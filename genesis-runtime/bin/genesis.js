@@ -92,7 +92,7 @@ Options:
   --source <git|local>  Force one fetch strategy for every plugin in the install (default: per-plugin,
                          git if it has a registered source, else local if --catalog is set)
   --catalog <path>       Local catalog root, used for plugins without a registered git source
-                         (else GENESIS_PLUGIN_CATALOG or GENESIS_PLUGIN_DIR env)
+                         (else the GENESIS_PLUGIN_CATALOG env)
   --yes                  Proceed with a large local-catalog install (>${formatBytes(SIZE_WARNING_BYTES)}) without confirming
   --force                Re-clone/re-copy files that already exist locally, or overwrite an existing profile (new)
   --from <id>            Base profile to copy when scaffolding with "new" (default: "default")
@@ -181,7 +181,7 @@ async function cmdNew(id, flags) {
 async function cmdCatalog(flags) {
   const catalogRoot = resolveCatalogRoot({ env: process.env, cliCatalog: flags.catalog });
   if (!catalogRoot) {
-    console.error("No plugin catalog configured. Pass --catalog <path>, or set GENESIS_PLUGIN_CATALOG / GENESIS_PLUGIN_DIR.");
+    console.error("No plugin catalog configured. Pass --catalog <path>, or set GENESIS_PLUGIN_CATALOG.");
     process.exitCode = 1;
     return;
   }

@@ -1,8 +1,44 @@
-# genesis-runtime
-Genesis is a modular runtime for building agentic systems.  It is intentionally minimal, framework-agnostic, and designed for interoperability with existing AI ecosystems rather than replacing them. Every capability is a plugin. Every workflow is composable. Build anything from a tiny coding assistant to an autonomous business.
+# Genesis
 
-In this repository you will find the runtime, and eventually a library collection of plugins, documentation, and developer guides.
+Genesis is a modular runtime for building agentic systems. It is intentionally minimal and framework-agnostic, and it's designed to work with existing AI tools rather than replace them. Every capability is a plugin, and every workflow can be combined with others, so you can build anything from a small coding assistant to a business automation system.
 
-Compatible with Nova plugins, though additional supporting plugins will be needed for some to function correctly.
+The current version is **1.11**.
 
-Stay tuned as I organise this.
+## Start here
+
+| | |
+|---|---|
+| [Runtime guide](genesis-runtime/README.md) | How Genesis works, its profiles and its command line |
+| [Plugin library](https://github.com/Genesis-Runtime/genesis-plugins) | 51 ready-made plugins, sorted by category |
+| [Standard hooks](genesis-runtime/docs/hooks.md) | The events plugins can respond to |
+| [Version notes](genesis-runtime/docs) | What changed in each plugin API version |
+| [Nova](https://github.com/doctarock/local-ai-home-assistant) | A full assistant built on Genesis |
+
+## Quick start
+
+You need Node.js 20 or newer.
+
+```bash
+git clone https://github.com/Genesis-Runtime/genesis-runtime.git
+git clone https://github.com/Genesis-Runtime/genesis-plugins.git
+cd genesis-runtime/genesis-runtime
+npm install
+node bin/genesis.js create minimal --catalog ../../genesis-plugins
+npm start
+```
+
+If the `create` step lists npm packages a plugin needs, install them with `npm install <name>` before starting.
+
+Then open <http://127.0.0.1:3300>. The `minimal` profile only adds secrets and a model provider. Run `node bin/genesis.js list` to see the others.
+
+## Upgrading from 1.8
+
+Version 1.11 no longer reads the `GENESIS_PLUGIN_DIR` setting. If you use it, copy those plugins into your application before upgrading. See the [1.11 notes](genesis-runtime/docs/plugin-api-1.11.md).
+
+## Security
+
+Plugins run with your application's full permissions, so only install ones you trust. Don't expose Genesis directly to the internet.
+
+## Licence
+
+[GNU GPL v3](LICENSE)

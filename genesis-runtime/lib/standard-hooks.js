@@ -12,6 +12,7 @@ export const STANDARD_HOOKS = Object.freeze({
   "runtime:tick:1m": { emitter: "core", kind: "observer", payload: "{ at, interval }", when: "every minute; a tick still running is not overlapped" },
   "runtime:tick:5m": { emitter: "core", kind: "observer", payload: "{ at, interval }", when: "every five minutes; idle-time maintenance belongs here" },
   "runtime:shutdown": { emitter: "core", kind: "observer", payload: "{ at, reason }", when: "once, before plugins are disabled" },
+  "plugin:failure": { emitter: "core", kind: "observer", payload: "{ pluginId, stage, message, at }", when: "a plugin failure is recorded (a hook, route, tool, capability or manifest denial); not for failures of plugin:failure handlers themselves" },
 
   "tool:before-execute": { emitter: "core", kind: "guard", payload: "{ callId, name, pluginId, risk, args, context }", when: "before every executeTool call" },
   "tool:execute-started": { emitter: "core", kind: "observer", payload: "{ callId, name, pluginId, args, context }", when: "after guards allow a call, just before the tool runs" },

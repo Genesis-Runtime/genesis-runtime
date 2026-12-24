@@ -4,7 +4,6 @@
   "description": "A Nova-style home/personal assistant: task execution, memory, mail, calendar, voice, presence, home automation, and skills — no business or software-development tooling.",
   "enabledPlugins": [
     "agent-runtime",
-    "android-network-bridge",
     "autoplan",
     "calendar",
     "dreaming",
@@ -32,7 +31,6 @@
   ],
   "disabledPlugins": [
     "operations",
-    "3dpb-hub",
     "browser",
     "code-review",
     "deploy",

@@ -42,7 +42,10 @@ export function normalizeManifestPermissions(permissions = {}) {
     // themselves (a signed header, an API key), so core's admin-token check does not apply.
     publicRoutes: (Array.isArray(permissions.publicRoutes) ? permissions.publicRoutes : [])
       .map((route) => String(route || "").trim().replace(/\/+$/, ""))
-      .filter((route) => route.startsWith("/") && route.length > 1)
+      .filter((route) => route.startsWith("/") && route.length > 1),
+    // introspection (1.10): it may read its host's plugin list, recorded plugin failures, hook
+    // runtime statistics and capability providers. Read-only; it changes nothing.
+    introspection: permissions.introspection === true
   };
 }
 

@@ -24,8 +24,6 @@
   ],
   "disabledPlugins": [
     "operations",
-    "3dpb-hub",
-    "android-network-bridge",
     "autoplan",
     "calendar",
     "design",

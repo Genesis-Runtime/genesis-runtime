@@ -1,7 +1,7 @@
 {
   "name": "genesis-runtime",
-  "version": "1.8.0",
-  "description": "Genesis: a minimal runtime for hosting plugins, tools, and orchestration components. Infrastructure only — no built-in agents, conversations, memory, workflows, or model providers.",
+  "version": "1.11.0",
+  "description": "Genesis: a minimal runtime for hosting plugins, tools, and orchestration components. Infrastructure only \u2014 no built-in agents, conversations, memory, workflows, or model providers.",
   "type": "module",
   "private": true,
   "engines": {

@@ -53,4 +53,3 @@ Core now emits lifecycle hooks (`runtime:startup`, `runtime:tick:1m`, `runtime:t
 | `GENESIS_CONFIG_FILE` | `runtime-data/app-config.json` if present | A JSON file that plugins read with `api.getAppConfig()`. Until 1.7 the bundled server always passed `{}`. It holds settings, never secrets: point to credential files instead. A named file that cannot be read stops startup. |
 
 The first two are also options of `createAdminSecurity` (`protectReads`, `publicReadPaths`, `adminUiToken`).
-

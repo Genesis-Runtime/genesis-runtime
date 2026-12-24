@@ -8,9 +8,7 @@
   ],
   "disabledPlugins": [
     "operations",
-    "3dpb-hub",
     "agent-runtime",
-    "android-network-bridge",
     "autoplan",
     "browser",
     "calendar",

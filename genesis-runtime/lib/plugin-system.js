@@ -591,7 +591,8 @@ export function createGenesisPluginManager(context = {}) {
     resolvePluginDataPath,
     readPluginDataJson,
     writePluginDataJson,
-    updatePluginDataJson
+    updatePluginDataJson,
+    deletePluginDataJson
   } = createPluginDataStore({ pluginDataRoot, fs, path });
 
   function filterRuntimeContextForManifest(manifest = {}) {
@@ -873,6 +874,14 @@ export function createGenesisPluginManager(context = {}) {
       stage: normalizedStage,
       message
     }).catch(() => {});
+    // Standard hook (1.10): observers such as a health monitor learn of failures as they happen.
+    // A failure inside a plugin:failure handler is recorded but not re-announced, so a broken
+    // observer cannot loop.
+    if (normalizedStage !== "hook:plugin:failure" && hooks.has("plugin:failure")) {
+      void Promise.resolve()
+        .then(() => runHook("plugin:failure", { ...failure }))
+        .catch(() => {});
+    }
     return failure;
   }
 
@@ -1702,6 +1711,30 @@ export function createGenesisPluginManager(context = {}) {
         }
         return executeTool(name, args, { ...(context && typeof context === "object" ? context : {}), callerPluginId: pluginId });
       },
+      // Introspection (1.10): read-only views of the host for plugins that monitor or audit it.
+      // Without permissions.introspection each returns an empty result and records a failure.
+      listPlugins: () => {
+        if (pluginManifest.permissions.introspection !== true) {
+          recordPluginFailure(pluginId, "manifest:introspection-denied", "introspection is not permitted");
+          return [];
+        }
+        return listPlugins();
+      },
+      listPluginFailures: (targetPluginId = "") => {
+        if (pluginManifest.permissions.introspection !== true) {
+          recordPluginFailure(pluginId, "manifest:introspection-denied", "introspection is not permitted");
+          return [];
+        }
+        return listPluginFailures(targetPluginId);
+      },
+      getHookRuntimeStats: () => {
+        if (pluginManifest.permissions.introspection !== true) {
+          recordPluginFailure(pluginId, "manifest:introspection-denied", "introspection is not permitted");
+          return {};
+        }
+        return Object.fromEntries([...hookRuntimeStatsByName.entries()].map(([name, stats]) => [name, { ...stats }]));
+      },
+      // listCapabilityProviders predates 1.10 and stays available to every plugin (below).
       collectContext: async (request = {}) => {
         if (pluginManifest.permissions.contextCollect !== true) {
           recordPluginFailure(pluginId, "manifest:context-collect-denied", "collecting context is not permitted");
@@ -1849,6 +1882,17 @@ export function createGenesisPluginManager(context = {}) {
             key: normalizePluginDataKey(key)
           });
           return saved;
+        },
+        // 1.9: remove a key the plugin no longer needs, such as an old record it prunes.
+        deleteJson: async (key = "") => {
+          const deleted = await deletePluginDataJson(pluginId, key);
+          await appendPluginAudit({
+            kind: "plugin_data_delete",
+            pluginId,
+            key: normalizePluginDataKey(key),
+            deleted
+          });
+          return deleted;
         }
       }
       ,

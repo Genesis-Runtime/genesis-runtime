@@ -29,8 +29,6 @@
   ],
   "disabledPlugins": [
     "operations",
-    "3dpb-hub",
-    "android-network-bridge",
     "calendar",
     "dreaming",
     "finance",

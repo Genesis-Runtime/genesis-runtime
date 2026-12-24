@@ -89,21 +89,12 @@ async function loadOptionalNamedExport(modulePath = "", exportName = "") {
   }
 }
 
-function parsePluginDirectoryEnv(value = "", pathModule) {
-  return String(value || "")
-    .split(pathModule.delimiter)
-    .map((entry) => String(entry || "").trim())
-    .filter(Boolean)
-    .map((entry) => pathModule.resolve(entry));
-}
-
 function pluginDirectoryCandidates({ pathModule, pluginRuntimeRoot, rootDir, pluginDirectories = [] }) {
   const defaultDir = pathModule.join(rootDir, "plugins");
   const runtimeDir = pathModule.join(pluginRuntimeRoot, "modules");
-  const envDirs = parsePluginDirectoryEnv(process.env.GENESIS_PLUGIN_DIR || "", pathModule);
   const unique = new Set();
   const ordered = [];
-  for (const candidate of [defaultDir, runtimeDir, ...envDirs, ...(Array.isArray(pluginDirectories) ? pluginDirectories : [])]) {
+  for (const candidate of [defaultDir, runtimeDir, ...(Array.isArray(pluginDirectories) ? pluginDirectories : [])]) {
     const normalized = String(candidate || "").trim();
     if (!normalized || unique.has(normalized)) {
       continue;
@@ -356,7 +347,7 @@ export async function initializePluginManager(options = {}) {
 
   // Genesis core ships with zero built-in plugins (see Architectural Rule: boots with
   // zero optional plugins installed). Applications wire their own behaviour in via
-  // plugins/ discovery or GENESIS_PLUGIN_DIR, not by adding entries here.
+  // plugins/ discovery, not by adding entries here.
   const builtInPluginSpecs = [];
 
   const builtInPluginFileNames = new Set(

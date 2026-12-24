@@ -28,8 +28,6 @@
     "workspace"
   ],
   "disabledPlugins": [
-    "3dpb-hub",
-    "android-network-bridge",
     "browser",
     "code-review",
     "deploy",

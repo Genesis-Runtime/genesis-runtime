@@ -251,7 +251,6 @@ export function resolveCatalogRoot({ env = process.env, cliCatalog = "" } = {}) 
   return String(
     cliCatalog ||
       env?.GENESIS_PLUGIN_CATALOG ||
-      env?.GENESIS_PLUGIN_DIR ||
       ""
   ).trim();
 }

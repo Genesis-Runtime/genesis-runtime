@@ -1,9 +1,8 @@
 # Genesis Runtime
 
 A minimal runtime for hosting plugins, tools, and orchestration components. Genesis supplies
-infrastructure only — behaviour comes from plugins. See the Genesis Core Extraction Directive
-and `../genesis-core/docs/GENESIS-EXTRACTION-CLASSIFICATION.md` for the full extraction plan
-this package implements.
+infrastructure only: behaviour comes from plugins. Ready-made plugins are in the
+[Genesis plugin library](https://github.com/Genesis-Runtime/genesis-plugins).
 
 ## Reusable host API (1.6)
 
@@ -52,15 +51,17 @@ themselves. Each is additive and needs its own manifest permission:
 
 See `docs/plugin-api-1.6.md`.
 
-Version 1.7 (core plugin API 1.7.0) lets a plugin with `permissions.toolUse` list and call
-other plugins' tools through core, behind fail-closed `tool:before-execute` guards and
-`tool:after-execute` observers. It adds the standard runtime, tool and task hooks
-(`docs/hooks.md`), plus the `GENESIS_PROTECT_API_READS`, `GENESIS_ADMIN_TOKEN` and
-`GENESIS_CONFIG_FILE` settings. See `docs/plugin-api-1.7.md`.
+Version 1.10 (core plugin API 1.10.0) adds two things, both additive:
 
-Version 1.8 (core plugin API 1.8.0) lets a plugin serve a whole app. `permissions.publicRoutes`
-names routes that authenticate their own callers, and plugin routes now come before static
-files, so a plugin may serve `/`. See `docs/plugin-api-1.8.md`.
+- **Introspection.** A plugin with `permissions.introspection` reads its host's plugin list, recorded
+  plugin failures and hook statistics (`api.listPlugins()`, `api.listPluginFailures()`,
+  `api.getHookRuntimeStats()`), so monitoring and self-auditing plugins need no admin token.
+- **`plugin:failure`.** A standard observer hook announcing each plugin failure as core records it.
+
+See `docs/plugin-api-1.10.md`.
+
+Version 1.11 removes plugin discovery from an outside directory named in the environment: plugins come only from the
+application's own directories. See `docs/plugin-api-1.11.md`.
 
 ## What's here
 
@@ -77,25 +78,17 @@ files, so a plugin may serve `/`. See `docs/plugin-api-1.8.md`.
 - `profiles/` — deployment profiles (see "Profiles are first-class" below).
 - `public/` — a minimal status page (`/`) that lists runtime status and installed plugins.
 
-## Running against an external plugin catalog
+## Plugins come from the application
 
-`plugins/` ships empty by design, but a real deployment points `GENESIS_PLUGIN_DIR` at wherever
-its plugins actually live — e.g. a separate `genesis-plugins` checkout, a much larger catalog developed
-separately from this repo. Two things to know before doing that:
+Genesis discovers plugins only in the application's own `plugins/` directory (and the runtime's
+`runtime-data/modules/`), plus any `pluginDirectories` a host passes to `initializePluginManager`
+explicitly. It never reads plugins from an outside catalog at run time.
 
-1. **Import trust.** By default, plugins discovered outside this repo's own `plugins/`
-   directory must be on a hash allowlist (`runtime-data/plugin-trust.json`) — a real security
-   feature, not a bug, meant for genuinely third-party code. For your own trusted plugin
-   directory, set `GENESIS_EXTERNAL_PLUGIN_IMPORT_MODE=permissive` to skip that check.
-2. **Shared dependencies.** Node resolves bare imports from the plugin catalog, not from this
-   runtime's `node_modules`. The maintained `genesis-plugins` catalog therefore has its
-   own package manifest and dependencies. Legacy Nova utility imports use the exported
-   `genesis-runtime/compat/*` subpaths rather than fragile parent-directory shims.
-
-Example:
-```
-PORT=3300 GENESIS_PLUGIN_DIR="/path/to/genesis-plugins" GENESIS_EXTERNAL_PLUGIN_IMPORT_MODE=permissive GENESIS_PROFILE=developer node server.js
-```
+A plugin catalog, such as `genesis-plugins`, is a store to copy from. Copy the plugins an
+application needs into its `plugins/` (`genesis create <profile>` does this, with each plugin's
+local imports), and the copies belong to that application from then on. Copied plugins resolve
+bare imports from the application's own `node_modules`. Legacy Nova utility imports use the
+exported `genesis-runtime/compat/*` subpaths.
 
 Catalog version 0.2 composes the original flat mail transport wiring into the richer
 `mail/mail-plugin.js`. It remains the sole discoverable `mail` provider while retaining the
@@ -132,8 +125,7 @@ guarantees.
 ## CLI
 
 `bin/genesis.js` (run as `node bin/genesis.js`, `npm run genesis`, or `genesis` once linked/
-installed) turns "pick a profile" into an actual install step instead of hand-editing
-`GENESIS_PLUGIN_DIR`:
+installed) turns "pick a profile" into an actual install step:
 
 ```
 genesis list                          # available profiles, with the active one marked
@@ -146,17 +138,22 @@ genesis catalog [--catalog <path>]    # inspect what a catalog resolves to, with
 
 ### Where plugins come from
 
-Each plugin lives in its own git repo — `create` / `install profile` shallow-clone one per plugin
-straight into `plugins/_catalog/<id>/` (a real checkout, not a copy, so a future `git pull` there
-keeps working). That's the default and intended transport; a local catalog directory is also
-fully supported, as an explicit fallback for plugins that aren't published yet, or that never
-will be (private/local-only plugins).
+Most people should use the [Genesis plugin library](https://github.com/Genesis-Runtime/genesis-plugins). Clone it, then install a
+profile's plugins from it:
+
+```
+git clone https://github.com/Genesis-Runtime/genesis-plugins.git
+node bin/genesis.js create home --catalog ./genesis-plugins
+```
+
+A plugin can also have its own git repository. `create` / `install profile` then shallow-clones it
+into `plugins/_catalog/<id>/`, a real checkout that you can update with `git pull`.
 
 Per plugin, the source is resolved in this order:
 
 1. `profile.pluginSources["<id>"]` — a per-profile override/pin, checked first
 2. `profiles/plugin-sources.json["<id>"]` — a shared registry reused across every profile
-3. `--catalog <path>` (or `GENESIS_PLUGIN_CATALOG` / `GENESIS_PLUGIN_DIR`) — a local dev catalog
+3. `--catalog <path>` (or `GENESIS_PLUGIN_CATALOG`) — a local dev catalog
    directory, used only for plugins with no registered source above
 
 A registry or per-profile entry is either a bare git URL (optionally `"<url>#<ref>"`), or an

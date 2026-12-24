@@ -118,7 +118,36 @@ test("a plugin's declared topics are normalised and reported with its manifest",
   }));
   await manager.initialize();
   const [plugin] = manager.listPlugins();
-  assert.equal(plugin.coreApiVersion, "1.8.0");
+  assert.equal(plugin.coreApiVersion, "1.10.0");
   assert.deepEqual(plugin.manifest.topics, { keywords: ["LinkedIn", "Reddit"], examples: ["Draft a post for LinkedIn"] });
   await manager.shutdown();
+});
+
+test("plugin data: deleteJson removes a key's file and reports whether there was one (1.9)", async () => {
+  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "genesis-data-delete-"));
+  const manager = createGenesisPluginManager({ fs, path, runtimeRoot, profile: {} });
+  let data = null;
+  manager.use(() => ({
+    id: "keeper", name: "Keeper", version: "1.0.0",
+    manifest: {
+      schemaVersion: 1,
+      permissions: { routes: false, uiPanels: false, data: true, capabilities: [], hooks: [], runtimeContext: [], tools: [] },
+      compatibility: { coreApiMin: "1.9.0", coreApiMax: "" },
+      dependencies: { requiredCapabilities: [], optionalCapabilities: [] },
+      security: { isolation: "inprocess" }
+    },
+    init(api) { data = api.data; }
+  }));
+  try {
+    await manager.initialize();
+    await data.writeJson("records/a", { n: 1 });
+    assert.deepEqual(await data.readJson("records/a"), { n: 1 });
+    assert.equal(await data.deleteJson("records/a"), true);
+    assert.equal(await data.readJson("records/a", "gone"), "gone");
+    assert.equal(await data.deleteJson("records/a"), false, "deleting a missing key is not an error");
+    assert.equal(await data.deleteJson("../outside"), false);
+  } finally {
+    await manager.shutdown();
+    await fs.rm(runtimeRoot, { recursive: true, force: true });
+  }
 });

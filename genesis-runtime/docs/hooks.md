@@ -20,6 +20,7 @@ A plugin lists every hook it subscribes to in `manifest.permissions.hooks`, then
 | `runtime:tick:1m` | observer | `{ at, interval }` | Every minute |
 | `runtime:tick:5m` | observer | `{ at, interval }` | Every five minutes. Idle-time maintenance belongs here |
 | `runtime:shutdown` | observer | `{ at, reason }` | Once, before plugins are disabled |
+| `plugin:failure` | observer | `{ pluginId, stage, message, at }` | A plugin failure is recorded (1.10). Not for failures of `plugin:failure` handlers themselves |
 
 Hosts start these with `pluginManager.startLifecycle()`; the bundled server does. A tick whose handlers are still running when the next one is due is skipped, not stacked, and tick timers never keep the process alive. Embedded hosts that never call `startLifecycle` get no ticks.
 
@@ -53,10 +54,10 @@ A task record has `id, status, request, source, author, metadata, plan, actions,
 
 | Plugin | Hooks |
 |---|---|
-| `server-ops` | `tool:before-execute` (operations policy), `tool:after-execute` (redaction and audit), `worker:prompt:build`, task hooks for the audit log |
 | `cognition` | Every task hook, `tool:execute-started`, `tool:after-execute`, `runtime:tick:5m`: a cognitive worker per task, tool predictions and outcomes, and episodes kept as shared memory |
 | `memory` | `queue:task-processed` (success and repair lessons), `worker:prompt:build` (related lessons) |
 | `agent-notes` | Context provider, audience `worker` (collected before `worker:prompt:build`) |
+| `airchat-agent` | `queue:task-processed` (delivery), `queue:task-dispatch-started`, `worker:prompt:build` (thread context) |
 
 ## Older names
 
