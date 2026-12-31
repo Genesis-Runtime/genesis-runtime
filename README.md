@@ -12,7 +12,20 @@ The current version is **1.11**.
 | [Plugin library](https://github.com/Genesis-Runtime/genesis-plugins) | 51 ready-made plugins, sorted by category |
 | [Standard hooks](genesis-runtime/docs/hooks.md) | The events plugins can respond to |
 | [Version notes](genesis-runtime/docs) | What changed in each plugin API version |
-| [Nova](https://github.com/doctarock/local-ai-home-assistant) | A full assistant built on Genesis |
+| [Agents](#agents-built-on-genesis) | Complete agents you can run or learn from |
+
+## Agents built on Genesis
+
+| Agent | What it is |
+|---|---|
+| [Nova](https://github.com/doctarock/local-ai-home-assistant) | A self-hosted assistant with a control panel, task queue, voice and avatar. The reference application for Genesis |
+| [Echo](https://github.com/doctarock/echo-genesis) | A household chat assistant with tools and a separate memory for each signed-in person |
+| [Patch](https://github.com/doctarock/patch-genesis) | An operations agent for a self-hosted Docker server |
+| [Speck](https://github.com/doctarock/Speck) | A cognitive runtime for small local models |
+| [LexVox](https://github.com/doctarock/LexVox) | An Australian political advocacy and accountability agent, built on Speck |
+| [Speck OS](https://github.com/doctarock/speck-os) | A Linux appliance whose whole interface is Speck. Pre-release |
+
+Each has its own setup guide.
 
 ## Quick start
 
